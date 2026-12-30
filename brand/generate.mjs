@@ -19,7 +19,10 @@ function text(s,x,y,size,{f='archivo',v={wght:400},fill='currentColor',anchor='s
   return {svg:`<path fill="${fill}" d="${d}"/>`,w};
 }
 const O='#ea4b0b';
-const mark=(ink='currentColor',flame=O)=>`<g fill="${ink}"><path d="M61.700 5.600a3.600 3.600 0 0 1 4.600 0C78.500 15.800 85.200 30 86 45.700a4 4 0 0 1-4 4.300H46a4 4 0 0 1-4-4.300C42.800 30 49.500 15.800 61.700 5.600Z"/><path fill-rule="evenodd" d="M46 56h36a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H46a4 4 0 0 1-4-4V60a4 4 0 0 1 4-4Zm6 6a3 3 0 1 0 0 6a3 3 0 0 0 0-6Z"/><path fill-rule="evenodd" d="M46 80h36a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H46a4 4 0 0 1-4-4V84a4 4 0 0 1 4-4Zm6 6a3 3 0 1 0 0 6a3 3 0 0 0 0-6Z"/><path d="M36 61.500V94a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V84c0-11.500 7-21.500 17-25.700c2.600-1.100 5 .6 5 3.200ZM92 61.500V94a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4V84c0-11.500-7-21.500-17-25.700c-2.600-1.100-5 .6-5 3.200Z"/></g><path fill="${flame}" d="M50 104h28a3.500 3.500 0 0 1 3.400 4.300c-2 7.200-7.500 13.200-15.300 17.300a4.500 4.500 0 0 1-4.200 0c-7.800-4.100-13.300-10.100-15.300-17.300A3.500 3.500 0 0 1 50 104Z"/>`;
+// The rocket, upright in a box of 128 by 128. The two lines are the machines in its hull.
+const rocket=(ink='currentColor',flame=O,hull='none')=>`<g fill="none" stroke="${ink}" stroke-width="6.600" stroke-linecap="round" stroke-linejoin="round"><path fill="${hull}" d="M45 57C33 60 26 69 26 81C26 89 28.500 96 32 102C38 93 45 85 53 79M83 57C95 60 102 69 102 81C102 89 99.500 96 96 102C90 93 83 85 75 79"/><path fill="${hull}" d="M64 1C49 12 43 27 43 42C43 55 47 68 53 79H75C81 68 85 55 85 42C85 27 79 12 64 1Z"/><path d="M57 36H71M57 52H71"/>${flame==='none'?'':`<path stroke="${flame}" d="M64 129C57 122 53 112 53 103A11 11 0 0 1 75 103C75 112 71 122 64 129Z"/>`}</g>`;
+// The mark: the same rocket, tilted, filling its box.
+const mark=(ink,flame)=>`<g transform="translate(64 64) rotate(45) scale(1.180) translate(-64 -65)">${rocket(ink,flame)}</g>`;
 
 const P={dark:{bg:'#111112',ink:'#ededee',quiet:'#a0a0a2',s1:'#1a1a1b',s2:'#29292b',s3:'#3f3f42',s4:'#66666a',edge:'#343435'},
  light:{bg:'#f3f3f4',ink:'#1b1b1d',quiet:'#5e5e61',s1:'#ebebec',s2:'#dededf',s3:'#c3c3c6',s4:'#96969a',edge:'#d2d2d4'}};
@@ -45,8 +48,8 @@ function wires(px,y,xs,p){ // cables under ground, each on its own level
  return xs.map(([x,l])=>{const d=y+34+l*17,s=Math.sign(px-x),e=px-s*(8+(2-l)*12),r=11;
   return `<path fill="none" stroke="${p.s4}" stroke-width="2.500" d="M${x} ${y+4}V${d-r}Q${x} ${d} ${x+s*r} ${d}H${e-s*r}Q${e} ${d} ${e} ${d-r}V${y+16}"/>`+dot(x,y+5,5,p.ink)}).join('')}
 function scene(x,g,p,top,ms,{n=5}={}){
- const rocket=1.45,ry=top; // rocket box 128*1.45
- return plume(x,ry+126*rocket+9,g-14,p)+at(x-64*rocket,ry,rocket,mark(p.ink))+
+ const k=1.4,ry=top;
+ return plume(x,ry+137*k,g-14,p)+at(x-64*k,ry,k,rocket(p.ink,O,p.bg))+
  ms.map(([k,mx])=>at(mx,g,1,M[k](p))).join('')+pad(x,g,p)}
 function ground(x0,x1,y,h,p){return `<path fill="${p.s1}" d="M${x0} ${y}H${x1}V${h}H${x0}Z"/>`+rr(x0,y-1,x1-x0,2.500,0,p.s3)}
 const clip=(w,h,r)=>`<clipPath id="c"><rect width="${w}" height="${h}" rx="${r}"/></clipPath>`;
@@ -63,8 +66,8 @@ function social(p,title,sub,art,w=1280,h=640){
 const socialArt=(p,w,h)=>{const g=h-130,x=960;return stars(p,[[700,80,2],[800,180,2],[1130,90,2],[1210,240,2],[840,60,1.5],[1060,170,1.5],[600,50,1.5]])+rings(x,g,p,6,76)+ground(0,w,g,h,p)+wires(x,g,[[700,2],[796,1],[1090,0],[1160,1],[1228,2]],p)+scene(x,g,p,70,[['laptop',700],['stack',796],['mini',1090],['tower',1160],['rack',1228]])};
 // OS: two slots, one flying, one standing by
 const osArt=(x1,x2,g,top,k)=>(p)=>rings(x1,g,p,6,k)+
- plume(x1,top+126*1.45+9,g-14,p)+at(x1-64*1.45,top,1.45,mark(p.ink))+pad(x1,g,p)+
- at(x2-64*1.45,g-9-98*1.45,1.45,`<g opacity="1">${mark(p.s4,'none')}</g>`)+pad(x2,g,p)+
+ plume(x1,top+137*1.4,g-14,p)+at(x1-64*1.4,top,1.4,rocket(p.ink,O,p.bg))+pad(x1,g,p)+
+ at(x2-64*1.4,g-9-105.300*1.4,1.4,rocket(p.s4,'none',p.bg))+pad(x2,g,p)+
  T('A',x1,g+58,26,{...H,fill:p.ink,anchor:'middle'})+T('B',x2,g+58,26,{...H,fill:p.quiet,anchor:'middle'});
 function osHero(p,w=1280,h=400,r=20){const g=h-84;return wrap(w,h,`<g clip-path="url(#c)">`+rr(0,0,w,h,0,p.bg)+stars(p,[[700,60,2],[790,140,1.5],[985,50,1.5],[1230,70,2],[1010,150,1.5],[600,45,1.5],[1190,180,1.5]])+ground(0,w,g,h,p)+osArt(880,1100,g,22,58)(p)+T('Canaveral OS',56,h/2-26,76,{...WM,fill:p.ink})+T('A small Debian that runs Canaveral',60,h/2+22,26,{...B,fill:p.quiet})+T('and updates itself.',60,h/2+57,26,{...B,fill:p.quiet})+`</g>`,'Canaveral OS: a small Debian that runs Canaveral and updates itself',clip(w,h,r))}
 // architecture
@@ -83,11 +86,12 @@ function arch(p){const w=1280,h=690;let s='';
  c2(34,'Permanent','Runs until you remove it',['Containers','Virtual machines','Volumes']);
  c2(652,'On loan','Yours until a deadline, then given back',['Agent sandboxes','Device simulators']);
  return wrap(w,h,s,'How Canaveral fits together')}
-const lockup=(ink)=>{const t=text('Canaveral',136,92,84,{...WM,fill:ink});return wrap(Math.ceil(136+t.w+8),128,mark(ink)+t.svg,'Canaveral')};
+const lockup=(ink)=>{const t=text('Canaveral',146,94,84,{...WM,fill:ink});return wrap(Math.ceil(146+t.w+8),128,mark(ink)+t.svg,'Canaveral')};
 const out={
  'logo-dark':wrap(128,128,mark(P.dark.ink),'Canaveral'),'logo-light':wrap(128,128,mark(P.light.ink),'Canaveral'),
  'lockup-dark':lockup(P.dark.ink),'lockup-light':lockup(P.light.ink),
- 'avatar':wrap(1024,1024,rr(0,0,1024,1024,0,'#111112')+at(512-64*5.7,512-65.500*5.7,5.7,mark('#ededee')),'Canaveral'),
+ 'avatar':wrap(1024,1024,rr(0,0,1024,1024,0,'#111112')+at(512-64*5.200,512-64*5.200,5.200,mark('#ededee')),'Canaveral'),
+ 'console-icon':wrap(1024,1024,rr(100,100,824,824,186,'#111112')+at(512-64*4.150,512-64*4.150,4.150,mark('#ededee')),'Canaveral Console'),
  'hero-dark':hero(P.dark),'hero-light':hero(P.light),'architecture-dark':arch(P.dark),'architecture-light':arch(P.light),
  'os-hero-dark':osHero(P.dark),'os-hero-light':osHero(P.light),
  'social':social(P.dark,'Canaveral',['One system from the','machines you own.'],socialArt),
