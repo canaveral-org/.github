@@ -1,6 +1,6 @@
 # Canaveral organisation files
 
-`profile/` is the page at [github.com/canaveral-org](https://github.com/canaveral-org). `brand/` holds the logo, and `brand/generate.mjs` draws it and every picture made from it.
+`profile/` is the page at [github.com/canaveralhq](https://github.com/canaveralhq). `brand/` holds the logo, and `brand/generate.mjs` draws it and every picture made from it.
 
 | File in `brand/` | Use |
 | --- | --- |
